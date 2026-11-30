@@ -32,9 +32,9 @@ Para facilitar la navegación, el proyecto se encuentra organizado de la siguien
 
 | Elemento | Descripción | Acceso directo |
 | :--- | :--- | :--- |
-| 📁 **ReparaLoop** | Carpeta principal que contiene los archivos y recursos del proyecto. | [Ver carpeta](./ReparaLoop/) |
-| 📁 **Diagramas** | Representaciones gráficas y diagramas UML del sistema. | [Ver diagramas](./ReparaLoop/diagramas/) |
-| 📁 **Código Fuente** | Clases y paquetes desarrollados en Java. | [Ver código](./ReparaLoop/src/main/java/) |
+| 📁 **ReparaLoop** | Carpeta principal que contiene los archivos y recursos del proyecto. | [Ver carpeta](./Repara_Loop/) |
+| 📁 **Diagramas** | Representaciones gráficas y diagramas UML del sistema. | [Ver diagramas](./Repara_Loop/diagramas/) |
+| 📁 **Código Fuente** | Clases y paquetes desarrollados en Java. | [Ver código](./Repara_Loop/src/main/java/) |
 
 ---
 
