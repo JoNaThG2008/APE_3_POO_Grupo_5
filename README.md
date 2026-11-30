@@ -1,12 +1,12 @@
 # <p align="center">Universidad Nacional de Loja</p>
 
-# 💻 Programación Orientada a Objetos
+#  Programación Orientada a Objetos
 
 ¡Bienvenido/a a nuestro proyecto digital para la asignatura de **Programación Orientada a Objetos**! Este espacio ha sido diseñado para documentar el desarrollo del proyecto y presentar las evidencias prácticas de nuestro trabajo.
 
-# 🚀 ReparaLoop
+#  ReparaLoop
 
-## 🏫 Información Institucional
+##  Información Institucional
 
 - **Institución:** Universidad Nacional de Loja
 - **Facultad:** Energía, las Industrias y los Recursos Naturales no Renovables
@@ -41,25 +41,6 @@ Para facilitar la navegación, el proyecto se encuentra organizado de la siguien
 **Proyecto académico – Universidad Nacional de Loja**
 
 ---
-
-## 📚 Archivos principales
-
-### 🧱 Paquete Dominio
-- `ComponenteRecuperado.java`
-- `Donante.java`
-- `EquipoDonante.java`
-- `EquipoReceptor.java`
-
-### ⚙️ Paquete Negocio
-- `GestorCompatibilidad.java`
-- `GestorReparaciones.java`
-
-### 💻 Paquete Vista
-- `MenuConsola.java`
-
----
-
-**Proyecto académico – Universidad Nacional de Loja**
 
 ## DECLARACIÓN DE USO DE INTELIGENCIA ARTIFICIAL
 
