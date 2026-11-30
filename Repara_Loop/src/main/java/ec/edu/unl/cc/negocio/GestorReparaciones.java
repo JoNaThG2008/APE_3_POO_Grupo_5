@@ -2,123 +2,139 @@ package ec.edu.unl.cc.negocio;
 
 import ec.edu.unl.cc.dominio.ComponenteRecuperado;
 import ec.edu.unl.cc.dominio.Donante;
+import ec.edu.unl.cc.dominio.Equipo;
 import ec.edu.unl.cc.dominio.EquipoDonante;
 import ec.edu.unl.cc.dominio.EquipoReceptor;
+import ec.edu.unl.cc.dominio.Persona;
+import ec.edu.unl.cc.dominio.Reparacion;
+import ec.edu.unl.cc.dominio.Tecnico;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Guarda en memoria los registros de ReparaLoop y coordina las operaciones.
- * Cada lista representa una relación 0..* con una clase del dominio.
- *
- * Versión actual: RF01, RF02, RF03 y RF04.
- * Para agregar una nueva clase (por ejemplo, Tecnico o Reparacion en RF05) se agrega su lista,
- * su método registrar y su método buscar, sin modificar lo que ya existe.
+ * Administra los registros de ReparaLoop.
+ * RF01 Registrar donante                RF04 Registrar equipo receptor
+ * RF02 Registrar equipo donante         RF05 Registrar técnico
+ * RF03 Registrar componente recuperado  RF06 Registrar y finalizar reparación
  */
 public class GestorReparaciones {
 
-    private final List<Donante> donantes;
-    private final List<EquipoDonante> equiposDonantes;
+    private final List<Persona> personas;
+    private final List<Equipo> equipos;
     private final List<ComponenteRecuperado> componentes;
-    private final List<EquipoReceptor> equiposReceptores;
+    private final List<Reparacion> reparaciones;
     private final GestorCompatibilidad gestorCompatibilidad;
 
     public GestorReparaciones() {
-        donantes = new ArrayList<>();
-        equiposDonantes = new ArrayList<>();
+        personas = new ArrayList<>();
+        equipos = new ArrayList<>();
         componentes = new ArrayList<>();
-        equiposReceptores = new ArrayList<>();
+        reparaciones = new ArrayList<>();
         gestorCompatibilidad = new GestorCompatibilidad();
     }
 
-    // ===================== RF01: donantes =====================
+    //  RF01 y RF05: personas
 
-    public Donante registrarDonante(String codigo, String nombreCompleto, String telefono,
+    public Donante registrarDonante(String id, String nombreCompleto, String telefono,
                                     String correo, String direccion) {
-        if (buscarDonante(codigo) != null) {
-            throw new IllegalArgumentException("Ya existe un donante con el código " + codigo + ".");
-        }
-        Donante donante = new Donante(codigo, nombreCompleto, telefono, correo, direccion);
-        donantes.add(donante);
+        validarIdPersonaNuevo(id);
+        Donante donante = new Donante(id, nombreCompleto, telefono, correo, direccion);
+        personas.add(donante);
         return donante;
     }
 
-    // ===================== RF02: equipos donados =====================
+    public Tecnico registrarTecnico(String id, String nombreCompleto, String telefono,
+                                    String correo, String especialidad) {
+        validarIdPersonaNuevo(id);
+        Tecnico tecnico = new Tecnico(id, nombreCompleto, telefono, correo, especialidad);
+        personas.add(tecnico);
+        return tecnico;
+    }
 
-    public EquipoDonante registrarEquipoDonante(String codigoDonante, String codigo, String marca,
-                                                String modelo, String diagnostico) {
-        Donante donante = buscarDonante(codigoDonante);
-        if (donante == null) {
-            throw new IllegalArgumentException("No existe un donante con el código " + codigoDonante + ".");
-        }
-        if (buscarEquipoDonante(codigo) != null) {
-            throw new IllegalArgumentException("Ya existe un equipo donante con el código " + codigo + ".");
-        }
+    //  RF02 y RF04: equipos
+
+    public EquipoDonante registrarEquipoDonante(String codigo, String marca, String modelo,
+                                                String diagnostico, String idDonante) {
+        validarCodigoEquipoNuevo(codigo);
+        Donante donante = obtenerDonante(idDonante);
         EquipoDonante equipo = new EquipoDonante(codigo, marca, modelo, diagnostico, donante);
         donante.agregarEquipo(equipo);
-        equiposDonantes.add(equipo);
+        equipos.add(equipo);
         return equipo;
     }
 
-    // ===================== RF03: componentes recuperados =====================
+    public EquipoReceptor registrarEquipoReceptor(String codigo, String marca, String modelo,
+                                                  String tipoComponenteRequerido, int capacidadMinimaRequerida) {
+        validarCodigoEquipoNuevo(codigo);
+        EquipoReceptor equipo = new EquipoReceptor(codigo, marca, modelo,
+                tipoComponenteRequerido, capacidadMinimaRequerida);
+        equipos.add(equipo);
+        return equipo;
+    }
 
-    public ComponenteRecuperado registrarComponente(String codigoEquipoDonante, String codigo, String tipo,
-                                                    int capacidad, String interfaz, boolean estadoPrueba) {
-        EquipoDonante equipo = buscarEquipoDonante(codigoEquipoDonante);
-        if (equipo == null) {
-            throw new IllegalArgumentException("No existe un equipo donante con el código " + codigoEquipoDonante + ".");
-        }
+    // RF03: componentes
+    public ComponenteRecuperado registrarComponente(String codigo, String tipo, int capacidad, String interfaz,
+                                                    boolean estadoPrueba, String codigoEquipoDonante) {
         if (buscarComponente(codigo) != null) {
-            throw new IllegalArgumentException("Ya existe un componente con el código " + codigo + ".");
+            throw new IllegalArgumentException("Ya existe un componente con el código " + codigo.trim() + ".");
         }
-        ComponenteRecuperado componente = new ComponenteRecuperado(codigo, tipo, capacidad, interfaz, estadoPrueba, equipo);
+        EquipoDonante equipo = obtenerEquipoDonante(codigoEquipoDonante);
+        ComponenteRecuperado componente = new ComponenteRecuperado(codigo, tipo, capacidad,
+                interfaz, estadoPrueba, equipo);
         equipo.agregarComponente(componente);
         componentes.add(componente);
         return componente;
     }
 
-    // ===================== RF04: equipos receptores y compatibilidad =====================
-
-    public EquipoReceptor registrarEquipoReceptor(String codigo, String marca, String modelo,
-                                                  String tipoRequerido, int capacidadMinima) {
-        if (buscarEquipoReceptor(codigo) != null) {
-            throw new IllegalArgumentException("Ya existe un equipo receptor con el código " + codigo + ".");
-        }
-        EquipoReceptor receptor = new EquipoReceptor(codigo, marca, modelo, tipoRequerido, capacidadMinima);
-        equiposReceptores.add(receptor);
-        return receptor;
-    }
-
     public List<ComponenteRecuperado> buscarCompatibles(String codigoReceptor) {
-        EquipoReceptor receptor = buscarEquipoReceptor(codigoReceptor);
-        if (receptor == null) {
-            throw new IllegalArgumentException("No existe un equipo receptor con el código " + codigoReceptor + ".");
-        }
-        return gestorCompatibilidad.filtrarCompatibles(componentes, receptor);
+        EquipoReceptor receptor = obtenerEquipoReceptor(codigoReceptor);
+        return gestorCompatibilidad.buscarCompatibles(componentes, receptor);
     }
 
-    // ===================== BÚSQUEDAS =====================
-    // Cada búsqueda devuelve el objeto encontrado o null si no existe.
-    // Los códigos se comparan sin importar mayúsculas o minúsculas.
+    // RF06: reparaciones
 
-    public Donante buscarDonante(String codigo) {
-        if (codigo == null) {
+    public Reparacion registrarReparacion(String codigo, String idTecnico, String codigoReceptor,
+                                          String codigoComponente) {
+        if (buscarReparacion(codigo) != null) {
+            throw new IllegalArgumentException("Ya existe una reparación con el código " + codigo.trim() + ".");
+        }
+        Tecnico tecnico = obtenerTecnico(idTecnico);
+        EquipoReceptor receptor = obtenerEquipoReceptor(codigoReceptor);
+        ComponenteRecuperado componente = obtenerComponente(codigoComponente);
+        Reparacion reparacion = new Reparacion(codigo, tecnico, receptor, componente);
+        reparaciones.add(reparacion);
+        return reparacion;
+    }
+
+    public Reparacion finalizarReparacion(String codigo, boolean exitosa, String observacion) {
+        Reparacion reparacion = buscarReparacion(codigo);
+        if (reparacion == null) {
+            throw new IllegalArgumentException("No existe una reparación con el código " + codigo + ".");
+        }
+        reparacion.finalizar(exitosa, observacion);
+        return reparacion;
+    }
+
+    // Búsquedas (devuelven null si no encuentran)
+
+    public Persona buscarPersona(String id) {
+        if (id == null) {
             return null;
         }
-        for (Donante donante : donantes) {
-            if (donante.getCodigo().equalsIgnoreCase(codigo.trim())) {
-                return donante;
+        for (Persona persona : personas) {
+            if (persona.getId().equalsIgnoreCase(id.trim())) {
+                return persona;
             }
         }
         return null;
     }
 
-    public EquipoDonante buscarEquipoDonante(String codigo) {
+    public Equipo buscarEquipo(String codigo) {
         if (codigo == null) {
             return null;
         }
-        for (EquipoDonante equipo : equiposDonantes) {
+        for (Equipo equipo : equipos) {
             if (equipo.getCodigo().equalsIgnoreCase(codigo.trim())) {
                 return equipo;
             }
@@ -138,33 +154,108 @@ public class GestorReparaciones {
         return null;
     }
 
-    public EquipoReceptor buscarEquipoReceptor(String codigo) {
+    public Reparacion buscarReparacion(String codigo) {
         if (codigo == null) {
             return null;
         }
-        for (EquipoReceptor receptor : equiposReceptores) {
-            if (receptor.getCodigo().equalsIgnoreCase(codigo.trim())) {
-                return receptor;
+        for (Reparacion reparacion : reparaciones) {
+            if (reparacion.getCodigo().equalsIgnoreCase(codigo.trim())) {
+                return reparacion;
             }
         }
         return null;
     }
 
-    // ===================== LISTAS (copias) =====================
+    // Búsquedas por tipo (lanzan excepción si no encuentran)
 
-    public List<Donante> getDonantes() {
-        return new ArrayList<>(donantes);
+    public Donante obtenerDonante(String id) {
+        Persona persona = buscarPersona(id);
+        if (persona instanceof Donante) {
+            return (Donante) persona;
+        }
+        throw new IllegalArgumentException("No existe un donante con el id " + id + ".");
     }
 
-    public List<EquipoDonante> getEquiposDonantes() {
-        return new ArrayList<>(equiposDonantes);
+    public Tecnico obtenerTecnico(String id) {
+        Persona persona = buscarPersona(id);
+        if (persona instanceof Tecnico) {
+            return (Tecnico) persona;
+        }
+        throw new IllegalArgumentException("No existe un técnico con el id " + id + ".");
+    }
+
+    public EquipoDonante obtenerEquipoDonante(String codigo) {
+        Equipo equipo = buscarEquipo(codigo);
+        if (equipo instanceof EquipoDonante) {
+            return (EquipoDonante) equipo;
+        }
+        throw new IllegalArgumentException("No existe un equipo donante con el código " + codigo + ".");
+    }
+
+    public EquipoReceptor obtenerEquipoReceptor(String codigo) {
+        Equipo equipo = buscarEquipo(codigo);
+        if (equipo instanceof EquipoReceptor) {
+            return (EquipoReceptor) equipo;
+        }
+        throw new IllegalArgumentException("No existe un equipo receptor con el código " + codigo + ".");
+    }
+
+    public ComponenteRecuperado obtenerComponente(String codigo) {
+        ComponenteRecuperado componente = buscarComponente(codigo);
+        if (componente == null) {
+            throw new IllegalArgumentException("No existe un componente con el código " + codigo + ".");
+        }
+        return componente;
+    }
+
+    //  Validaciones de códigos repetidos
+
+    private void validarIdPersonaNuevo(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("El id es obligatorio.");
+        }
+        if (buscarPersona(id) != null) {
+            throw new IllegalArgumentException("Ya existe una persona con el id " + id.trim() + ".");
+        }
+    }
+
+    private void validarCodigoEquipoNuevo(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El código es obligatorio.");
+        }
+        if (buscarEquipo(codigo) != null) {
+            throw new IllegalArgumentException("Ya existe un equipo con el código " + codigo.trim() + ".");
+        }
+    }
+
+    //  Getters
+
+    public List<Persona> getPersonas() {
+        return new ArrayList<>(personas);
+    }
+
+    public List<Equipo> getEquipos() {
+        return new ArrayList<>(equipos);
     }
 
     public List<ComponenteRecuperado> getComponentes() {
         return new ArrayList<>(componentes);
     }
 
-    public List<EquipoReceptor> getEquiposReceptores() {
-        return new ArrayList<>(equiposReceptores);
+    public List<Reparacion> getReparaciones() {
+        return new ArrayList<>(reparaciones);
+    }
+
+    public List<Tecnico> getTecnicosDisponibles() {
+        List<Tecnico> disponibles = new ArrayList<>();
+        for (Persona persona : personas) {
+            if (persona instanceof Tecnico) {
+                Tecnico tecnico = (Tecnico) persona;
+                if (tecnico.isDisponible()) {
+                    disponibles.add(tecnico);
+                }
+            }
+        }
+        return disponibles;
     }
 }

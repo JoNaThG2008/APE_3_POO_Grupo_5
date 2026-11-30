@@ -7,30 +7,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Busca qué componentes recuperados sirven para un equipo receptor.
+ * Única responsabilidad: decidir qué componentes disponibles sirven para un equipo receptor.
  */
 public class GestorCompatibilidad {
 
-    /**
-     * Un componente sirve si está disponible y es compatible con el equipo.
-     */
-    public boolean evaluarCompatibilidad(ComponenteRecuperado componente, EquipoReceptor receptor) {
-        if (componente == null || receptor == null) {
-            throw new IllegalArgumentException("El componente y el equipo receptor son obligatorios.");
+    public List<ComponenteRecuperado> buscarCompatibles(List<ComponenteRecuperado> componentes,
+                                                        EquipoReceptor receptor) {
+        if (componentes == null) {
+            throw new IllegalArgumentException("La lista de componentes es obligatoria.");
         }
-        return componente.isDisponible() && componente.esCompatible(receptor);
-    }
-
-    /**
-     * Recorre la lista y devuelve solo los componentes que sirven para el equipo.
-     */
-    public List<ComponenteRecuperado> filtrarCompatibles(List<ComponenteRecuperado> componentes, EquipoReceptor receptor) {
-        if (componentes == null || receptor == null) {
-            throw new IllegalArgumentException("La lista de componentes y el equipo receptor son obligatorios.");
+        if (receptor == null) {
+            throw new IllegalArgumentException("El equipo receptor es obligatorio.");
         }
         List<ComponenteRecuperado> compatibles = new ArrayList<>();
         for (ComponenteRecuperado componente : componentes) {
-            if (evaluarCompatibilidad(componente, receptor)) {
+            if (componente.isDisponible() && componente.esCompatible(receptor)) {
                 compatibles.add(componente);
             }
         }
